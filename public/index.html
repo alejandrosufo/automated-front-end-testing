@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Playwright Visual Test Runner</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow">No-code frontend testing</p>
+          <h1>Playwright Visual Test Runner</h1>
+          <p class="hero-text">
+            Build browser tests with plain language, record real interactions, and review results without touching code.
+          </p>
+        </div>
+        <div class="hero-panel">
+          <div class="hero-stat">
+            <span class="hero-stat-label">Built for</span>
+            <strong>Non-technical teams</strong>
+          </div>
+          <div class="hero-stat">
+            <span class="hero-stat-label">Locator strategy</span>
+            <strong>Human-friendly Playwright locators</strong>
+          </div>
+        </div>
+      </header>
+
+      <main class="layout">
+        <section class="stack">
+          <form id="test-form" class="stack">
+            <section class="panel">
+              <div class="section-heading">
+                <div>
+                  <p class="section-kicker">1. Website Configuration</p>
+                  <h2>Choose the site you want to test</h2>
+                </div>
+              </div>
+              <label class="field">
+                <span class="field-label">Base Website URL</span>
+                <input id="base-url" type="url" placeholder="https://example.com" required />
+                <span class="field-help">Enter the main website address. Individual steps can optionally use more specific URLs.</span>
+              </label>
+            </section>
+
+            <section class="panel">
+              <div class="section-heading">
+                <div>
+                  <p class="section-kicker">2. Test Options</p>
+                  <h2>Choose what should count as a failure</h2>
+                </div>
+              </div>
+              <div class="option-grid">
+                <label class="option-card">
+                  <input id="fail-console" type="checkbox" checked />
+                  <span>Fail on console errors</span>
+                  <small>Marks the run as failed if the page logs browser console errors.</small>
+                </label>
+                <label class="option-card">
+                  <input id="fail-js" type="checkbox" checked />
+                  <span>Fail on JavaScript errors</span>
+                  <small>Stops a passing result when uncaught page errors appear.</small>
+                </label>
+                <label class="option-card">
+                  <input id="fail-requests" type="checkbox" />
+                  <span>Fail on failed requests</span>
+                  <small>Useful for catching broken assets, blocked calls, or network failures.</small>
+                </label>
+                <label class="option-card">
+                  <input id="fail-http" type="checkbox" />
+                  <span>Fail on HTTP 4xx/5xx responses</span>
+                  <small>Flags pages that load with missing endpoints or server-side failures.</small>
+                </label>
+                <label class="option-card">
+                  <input id="capture-screenshot" type="checkbox" checked />
+                  <span>Capture screenshot</span>
+                  <small>Saves a full-page screenshot in the artifacts folder after the run finishes.</small>
+                </label>
+              </div>
+            </section>
+
+            <section class="panel">
+              <div class="section-heading section-heading-split">
+                <div>
+                  <p class="section-kicker">3. Flow Builder</p>
+                  <h2>Build your test visually</h2>
+                  <p class="section-text">Describe each step the way a real person would. No selectors, code, or HTML knowledge required.</p>
+                </div>
+                <div class="builder-actions">
+                  <button id="record-button" type="button" class="secondary-button">Start Recording</button>
+                  <button id="add-step" type="button" class="ghost-button">+ Add Step</button>
+                </div>
+              </div>
+              <div id="recording-banner" class="recording-banner hidden"></div>
+              <div id="flow-list" class="flow-list"></div>
+            </section>
+
+            <section class="panel run-panel">
+              <div class="section-heading">
+                <div>
+                  <p class="section-kicker">4. Run Button</p>
+                  <h2>Run your browser test</h2>
+                </div>
+              </div>
+              <div class="run-row">
+                <button id="run-button" type="submit" class="primary-button">
+                  <span class="button-text">Run Test</span>
+                  <span class="spinner hidden" aria-hidden="true"></span>
+                </button>
+                <p id="run-status" class="muted-text">Your results will appear on the right after the run finishes.</p>
+              </div>
+            </section>
+          </form>
+        </section>
+
+        <aside class="results-column">
+          <section class="panel sticky-panel">
+            <div class="section-heading">
+              <div>
+                <p class="section-kicker">5. Results Panel</p>
+                <h2>Detailed execution results</h2>
+              </div>
+            </div>
+            <div id="results-panel" class="results-panel empty-state">
+              <h3>Ready for your first run</h3>
+              <p>Add a few steps or record a flow, then click Run Test to see pass/fail details, network issues, console errors, and screenshots here.</p>
+            </div>
+          </section>
+        </aside>
+      </main>
+    </div>
+
+    <template id="step-template">
+      <article class="step-card">
+        <div class="step-card-header">
+          <div>
+            <p class="step-index"></p>
+            <h3 class="step-title"></h3>
+          </div>
+          <div class="step-controls">
+            <button type="button" class="icon-button duplicate-step" title="Duplicate step">Duplicate</button>
+            <button type="button" class="icon-button move-up" title="Move step up">Up</button>
+            <button type="button" class="icon-button move-down" title="Move step down">Down</button>
+            <button type="button" class="icon-button delete-step danger" title="Delete step">Delete</button>
+          </div>
+        </div>
+        <div class="step-grid">
+          <label class="field">
+            <span class="field-label">Step Name</span>
+            <input data-field="name" type="text" placeholder="Open login page" />
+            <span class="field-help">Give the step a short label so it is easy to scan in results.</span>
+          </label>
+          <label class="field">
+            <span class="field-label">Optional URL</span>
+            <input data-field="url" type="url" placeholder="https://example.com/login" />
+            <span class="field-help">Useful for navigation steps or when a step needs a more specific page.</span>
+          </label>
+          <label class="field field-span-2">
+            <span class="field-label">Description</span>
+            <textarea data-field="description" rows="2" placeholder="Go to the login page"></textarea>
+            <span class="field-help">Describe what should happen in plain language for future teammates.</span>
+          </label>
+          <label class="field">
+            <span class="field-label">Action Type</span>
+            <select data-field="action"></select>
+            <span class="field-help">Choose the kind of interaction or check you want the browser to perform.</span>
+          </label>
+          <label class="field">
+            <span class="field-label">Human-friendly Target</span>
+            <input data-field="target" type="text" placeholder="Log in" />
+            <span class="field-help">Use words visible to a person, like button text, field label, or heading.</span>
+          </label>
+          <label class="field">
+            <span class="field-label">Optional Value</span>
+            <input data-field="value" type="text" placeholder="user@example.com" />
+            <span class="field-help">Use this for text entry, dropdown choices, or wait time in milliseconds.</span>
+          </label>
+          <label class="field field-span-2">
+            <span class="field-label">Expected Result</span>
+            <input data-field="expected" type="text" placeholder="Dashboard should appear" />
+            <span class="field-help">Write the outcome you expect so the intent stays clear.</span>
+          </label>
+        </div>
+      </article>
+    </template>
+
+    <script src="/app.js"></script>
+  </body>
+</html>

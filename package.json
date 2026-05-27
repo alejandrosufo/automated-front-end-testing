@@ -1,0 +1,22 @@
+{
+  "name": "playwright-visual-test-runner",
+  "version": "1.0.0",
+  "description": "No-code frontend testing platform powered by Express and Playwright.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "keywords": [
+    "playwright",
+    "testing",
+    "express",
+    "no-code",
+    "qa"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.19.2",
+    "playwright": "^1.54.1"
+  }
+}
